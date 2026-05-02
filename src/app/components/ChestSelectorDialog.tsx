@@ -26,7 +26,7 @@ export const ChestSelectorDialog: React.FC<ChestSelectorDialogProps> = ({
       
       // Strict matching for categories
       const findSize = parts.find(p => CHEST_DATA.sizes.includes(p));
-      const findVolume = parts.find(p => p.endsWith(' cup'))?.replace(' cup', '');
+      const findVolume = parts.find(p => CHEST_DATA.volumes.includes(p));
       const findShape = parts.find(p => CHEST_DATA.shapes.includes(p));
       const findAreolaColor = parts.find(p => p.endsWith(' areolas') && !p.includes(' size '))?.replace(' areolas', '');
       const findAreolaSize = parts.find(p => p.includes(' size areolas'))?.replace(' size areolas', '');
@@ -45,7 +45,7 @@ export const ChestSelectorDialog: React.FC<ChestSelectorDialogProps> = ({
   const handleOk = () => {
     const parts = [
       size, 
-      volume ? `${volume} cup` : '', 
+      volume, 
       shape, 
       areolaColor ? `${areolaColor} areolas` : '', 
       areolaSize ? `${areolaSize} size areolas` : '',
@@ -78,7 +78,7 @@ export const ChestSelectorDialog: React.FC<ChestSelectorDialogProps> = ({
             </div>
           </div>
           <div className="space-y-4">
-            <h3 className="text-[10px] uppercase tracking-[0.4em] text-zinc-500 font-bold border-b border-white/5 pb-2">Volume (Cup)</h3>
+            <h3 className="text-[10px] uppercase tracking-[0.4em] text-zinc-500 font-bold border-b border-white/5 pb-2">Volume (Proportional)</h3>
             <div className="grid grid-cols-4 gap-1">
               {CHEST_DATA.volumes.map(v => (
                 <button

@@ -11,6 +11,7 @@ export const ImageViewer: React.FC<ImageViewerProps> = ({ src, className }) => {
   const [zoom, setZoom] = useState(1); // 1 = fit to window
   const [offset, setOffset] = useState({ x: 0, y: 0 });
   const [isDragging, setIsDragging] = useState(false);
+  const [copied, setCopied] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const imgRef = useRef<HTMLImageElement>(null);
 
@@ -18,6 +19,20 @@ export const ImageViewer: React.FC<ImageViewerProps> = ({ src, className }) => {
     // Default zoom to fit window on load
     handleFitToWindow();
   }, [src]);
+
+  const handleCopy = async () => {
+    try {
+      const response = await fetch(src);
+      const blob = await response.blob();
+      await navigator.clipboard.write([
+        new ClipboardItem({ [blob.type]: blob })
+      ]);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch (err) {
+      console.error("Failed to copy image", err);
+    }
+  };
 
   const handleFitToWindow = () => {
     if (containerRef.current && imgRef.current) {
@@ -108,6 +123,9 @@ export const ImageViewer: React.FC<ImageViewerProps> = ({ src, className }) => {
         <div className="w-px h-4 bg-[#2d243a] mx-1" />
         <button onClick={downloadImage} className="p-2 hover:text-[#a78bfa] transition-colors" title="Download PNG">
           <Download className="w-5 h-5" />
+        </button>
+        <button onClick={handleCopy} className="p-2 hover:text-[#a78bfa] transition-colors" title="Copy to Clipboard">
+          {copied ? <Check className="w-5 h-5 text-green-500" /> : <Copy className="w-5 h-5" />}
         </button>
       </div>
     </div>

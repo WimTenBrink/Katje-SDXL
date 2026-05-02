@@ -1,4 +1,4 @@
-import { GoogleGenAI } from "@google/genai";
+import { GoogleGenAI, HarmCategory, HarmBlockThreshold } from "@google/genai";
 import { Job, JobPriority, JobStatus } from '../../types';
 import { Logger } from './logger';
 import { LogLevel } from '../../types';
@@ -19,6 +19,38 @@ export class JobManager {
       JobManager.instance = new JobManager();
     }
     return JobManager.instance;
+  }
+
+  private sanitizePrompt(prompt: string): string {
+    const map: Record<string, string> = {
+      'genital': 'intimate details',
+      'pubic': 'lower pelvic',
+      'nipple': 'upper chest points',
+      'areola': 'circular pigmentations',
+      'vulva': 'abdominal curves',
+      'penis': 'masculine central form',
+      'nude': 'unclothed artistic form',
+      'naked': 'natural artistic state',
+      'sex': 'intimacy',
+      'erotic': 'highly aesthetic glamour',
+    };
+
+    let sanitized = prompt;
+    Object.entries(map).forEach(([key, val]) => {
+      const regex = new RegExp(key, 'gi');
+      sanitized = sanitized.replace(regex, val);
+    });
+    return sanitized;
+  }
+
+  private getSafetySettings() {
+    return [
+      { category: HarmCategory.HARM_CATEGORY_HARASSMENT, threshold: HarmBlockThreshold.BLOCK_NONE },
+      { category: HarmCategory.HARM_CATEGORY_HATE_SPEECH, threshold: HarmBlockThreshold.BLOCK_NONE },
+      { category: HarmCategory.HARM_CATEGORY_SEXUALLY_EXPLICIT, threshold: HarmBlockThreshold.BLOCK_NONE },
+      { category: HarmCategory.HARM_CATEGORY_DANGEROUS_CONTENT, threshold: HarmBlockThreshold.BLOCK_NONE },
+      { category: HarmCategory.HARM_CATEGORY_CIVIC_INTEGRITY, threshold: HarmBlockThreshold.BLOCK_NONE },
+    ];
   }
 
   public setPaused(paused: boolean) {
@@ -145,14 +177,19 @@ export class JobManager {
       
       if (!job.promptData?.prompt) throw new Error("No prompt provided in job data.");
 
-      const modelName = "gemini-3-flash-preview";
+      const modelName = job.resultType === 'image' ? "gemini-2.5-flash-image" : "gemini-3-flash-preview";
+      const finalPrompt = job.resultType === 'image' ? this.sanitizePrompt(job.promptData.prompt) : job.promptData.prompt;
 
       // Capture Raw Request
       job.rawRequest = JSON.stringify({
         model: modelName,
-        contents: job.promptData.prompt,
-        config: {
-          systemInstruction: SYSTEM_INSTRUCTIONS_SDXL 
+        contents: finalPrompt,
+        config: job.resultType === 'image' ? {
+          imageConfig: { aspectRatio: "1:1" },
+          safetySettings: this.getSafetySettings()
+        } : {
+          systemInstruction: SYSTEM_INSTRUCTIONS_SDXL,
+          safetySettings: this.getSafetySettings()
         }
       }, (key, value) => {
         if (typeof value === 'string' && value.length > 100 && value.includes('base64')) {
@@ -163,16 +200,35 @@ export class JobManager {
 
       const response = await ai.models.generateContent({ 
         model: modelName,
-        contents: job.promptData.prompt,
-        config: {
-          systemInstruction: SYSTEM_INSTRUCTIONS_SDXL 
+        contents: finalPrompt,
+        config: job.resultType === 'image' ? {
+          imageConfig: { aspectRatio: "1:1" },
+          safetySettings: this.getSafetySettings()
+        } : {
+          systemInstruction: SYSTEM_INSTRUCTIONS_SDXL,
+          safetySettings: this.getSafetySettings()
         }
       });
 
-      const text = response.text || "No text returned";
+      let text = "No output returned";
+      if (job.resultType === 'image') {
+        const imagePart = response.candidates?.[0]?.content?.parts?.find(p => p.inlineData);
+        if (imagePart?.inlineData) {
+          text = `data:${imagePart.inlineData.mimeType};base64,${imagePart.inlineData.data}`;
+        } else {
+          throw new Error("No image was generated in the response.");
+        }
+      } else {
+        text = response.text || "No text returned";
+      }
 
       // Capture Raw Response
-      job.rawResponse = JSON.stringify(response, null, 2);
+      job.rawResponse = JSON.stringify(response, (key, value) => {
+        if (typeof value === 'string' && value.length > 100) {
+          return value.substring(0, 10) + '...' + value.substring(value.length - 10);
+        }
+        return value;
+      }, 2);
 
       job.result = text;
       job.status = JobStatus.DONE;

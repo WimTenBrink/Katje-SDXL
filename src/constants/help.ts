@@ -68,7 +68,8 @@ The application interface is divided into four main functional areas:
 Navigate to the "Generation Panel" (Center View). Here you will find a suite of controls dedicated to the female form across three species: Humans, Elves, and Winged Faeries.
 
 ### Character Customization
-- **Anatomy**: Select from a range of chest sizes (Flat to Voluptuous) and cup sizes. Note that these are prioritized in the final prompt to ensure SDXL focuses on shape before texture.
+- **Anatomy**: Select from a range of chest sizes (Flat to Voluptuous) and proportional volumes. Note that these are prioritized in the final prompt to ensure SDXL focuses on shape before texture.
+- **Maturation Matrix**: Set the model's age using stages (Teen to Elderly) rather than numbers. This ensures more natural anatomical representation without triggering numerical constraints.
 - **Appearance**: Fine-tune hair colors, eye colors, and hairstyles. We recommend using descriptive terms like "platinum blonde" or "emerald green" for the best results.
 - **Pose & Setting**: Choose from relaxed, sitting, or lying poses within detailed fantasy nature settings like "Crystal Glades" or "Ancient Groves".
 

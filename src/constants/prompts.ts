@@ -22,6 +22,8 @@ Genetic & Anatomical Matrix:
 - Eyes: ${settings.eyes}
 - Dermal/Skin: ${settings.skin}
 - Chest Morphology: ${settings.chest}
+- Age Matrix: ${settings.age}
+- Auxiliary Items: ${settings.items}
 - Body Hair: ${settings.bodyHair}
 - Body Paint: ${settings.bodyPaint}
 - Apparel & Jewelry: ${settings.clothing}

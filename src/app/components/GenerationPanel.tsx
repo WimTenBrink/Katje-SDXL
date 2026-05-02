@@ -14,9 +14,16 @@ import { ChestSelectorDialog } from './ChestSelectorDialog';
 import { BodyPaintSelectorDialog } from './BodyPaintSelectorDialog';
 import { ClothingSelectorDialog } from './ClothingSelectorDialog';
 import { BodyHairSelectorDialog } from './BodyHairSelectorDialog';
+import { AgeSelectorDialog } from './AgeSelectorDialog';
+import { ItemsSelectorDialog } from './ItemsSelectorDialog';
+import { ScenarioDialog } from './ScenarioDialog';
 import { HairSelectorDialog } from './HairSelectorDialog';
 import { EyeSelectorDialog } from './EyeSelectorDialog';
-import { Maximize2, MapPin, Sun, Scissors, Eye, Users, Video, User, Activity, Palette, Shirt, Zap } from 'lucide-react';
+import { Maximize2, MapPin, Sun, Scissors, Eye, Users, Video, User, Activity, Palette, Shirt, Zap, Image as ImageIconLucide, Clock, Package, ScrollText } from 'lucide-react';
+import { ImageViewer } from './ImageViewer';
+import { Dialog } from './Controls';
+import { Logger } from '../logic/logger';
+import { LogLevel as LogLevelType } from '../../types';
 
 const STORAGE_KEY = 'KATJE_PROMPT_SETTINGS';
 
@@ -44,6 +51,8 @@ export const GenerationPanel: React.FC = () => {
       bodyPaint: '<none>',
       clothing: 'Nude',
       bodyHair: '<none>',
+      age: '<none>',
+      items: '<none>',
       priority: JobPriority.NORMAL
     };
   });
@@ -70,22 +79,57 @@ export const GenerationPanel: React.FC = () => {
   const [isBodyPaintOpen, setIsBodyPaintOpen] = useState(false);
   const [isClothingOpen, setIsClothingOpen] = useState(false);
   const [isBodyHairOpen, setIsBodyHairOpen] = useState(false);
+  const [isAgeOpen, setIsAgeOpen] = useState(false);
+  const [isItemsOpen, setIsItemsOpen] = useState(false);
+  const [isScenarioOpen, setIsScenarioOpen] = useState(false);
 
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
   }, [settings]);
 
+  const [showImagePreview, setShowImagePreview] = useState(false);
+  const [imagePreviewSrc, setImagePreviewSrc] = useState<string | null>(null);
+
+  const formatDateTime = (date: Date) => {
+    const pad = (n: number) => n.toString().padStart(2, '0');
+    const y = date.getFullYear();
+    const m = pad(date.getMonth() + 1);
+    const d = pad(date.getDate());
+    const h = pad(date.getHours());
+    const mm = pad(date.getMinutes());
+    return `${y}${m}${d}-${h}${mm}`;
+  };
+
+  const downloadImageAt = (src: string) => {
+    const link = document.createElement('a');
+    link.href = src;
+    link.download = `katje-sdxl-${formatDateTime(new Date())}.png`;
+    link.click();
+  };
+
   useEffect(() => {
     const jobManager = JobManager.getInstance();
     const handleUpdate = (jobs: Job[]) => {
       setActiveJobs(jobs);
-      const latestDone = [...jobs]
+      
+      // Auto-preview and auto-download latest image job
+      const latestImage = [...jobs]
+        .filter(j => j.status === JobStatus.DONE && j.resultType === 'image')
+        .sort((a, b) => (b.completedAt || 0) - (a.completedAt || 0))[0];
+      
+      if (latestImage && latestImage.result && latestImage.result !== imagePreviewSrc) {
+        setImagePreviewSrc(latestImage.result);
+        setShowImagePreview(true);
+        downloadImageAt(latestImage.result);
+      }
+
+      const latestTextDone = [...jobs]
         .filter(j => j.status === JobStatus.DONE && j.name.startsWith('Generate'))
         .sort((a, b) => (b.completedAt || 0) - (a.completedAt || 0))[0];
       
-      if (latestDone && latestDone.result) {
+      if (latestTextDone && latestTextDone.result) {
         try {
-          const jsonStr = latestDone.result.replace(/```json\n?|\n?```/g, '').trim();
+          const jsonStr = latestTextDone.result.replace(/```json\n?|\n?```/g, '').trim();
           const parsed = JSON.parse(jsonStr);
           if (parsed.positive_short && parsed.negative) {
             setLastResult(parsed);
@@ -98,17 +142,17 @@ export const GenerationPanel: React.FC = () => {
             });
           } else {
             setLastResult({ 
-                positive_short: latestDone.result, 
-                positive_medium: latestDone.result, 
-                positive_long: latestDone.result, 
+                positive_short: latestTextDone.result, 
+                positive_medium: latestTextDone.result, 
+                positive_long: latestTextDone.result, 
                 negative: '' 
             });
           }
         } catch (e) {
           setLastResult({ 
-              positive_short: latestDone.result, 
-              positive_medium: latestDone.result, 
-              positive_long: latestDone.result, 
+              positive_short: latestTextDone.result, 
+              positive_medium: latestTextDone.result, 
+              positive_long: latestTextDone.result, 
               negative: '' 
           });
         }
@@ -126,6 +170,25 @@ export const GenerationPanel: React.FC = () => {
     } catch (e) {
       console.error(e);
     }
+  };
+
+  const handleScenarioProcess = (scenario: string) => {
+    PromptGenerator.generatePrompt(settings, scenario);
+  };
+
+  const handleGenerateImage = () => {
+    if (!lastResult?.positive_long) return;
+    
+    JobManager.getInstance().addJob({
+      name: `SDXL Image Synthesis`,
+      priority: JobPriority.HIGH,
+      resultType: 'image',
+      promptData: {
+        prompt: lastResult.positive_long,
+      }
+    });
+
+    Logger.getInstance().log(LogLevelType.INFO, "Image Job Queued", "Neural synthesis started using high-priority bandwidth.");
   };
 
   const handleCopy = (type: 'pos' | 'neg') => {
@@ -239,6 +302,28 @@ export const GenerationPanel: React.FC = () => {
                 >
                   <span className="truncate">{settings.bodyHair === '<none>' ? 'Configure hair...' : settings.bodyHair}</span>
                   <Zap className="w-3 h-3 text-purple-400" />
+                </button>
+              </div>
+
+              <div className="flex flex-col gap-1">
+                <span className="text-[10px] uppercase text-zinc-100">Equipment & Items</span>
+                <button 
+                  onClick={() => setIsItemsOpen(true)}
+                  className="w-full flex items-center justify-between border border-purple-500/30 bg-purple-500/10 py-2 px-3 text-[11px] text-white hover:border-purple-500/60 transition-all rounded-sm group"
+                >
+                  <span className="truncate">{settings.items === '<none>' ? 'Select Items...' : settings.items}</span>
+                  <Package className="w-3 h-3 text-purple-400" />
+                </button>
+              </div>
+
+              <div className="flex flex-col gap-1">
+                <span className="text-[10px] uppercase text-zinc-100">Chronological Matrix</span>
+                <button 
+                  onClick={() => setIsAgeOpen(true)}
+                  className="w-full flex items-center justify-between border border-purple-500/30 bg-purple-500/10 py-2 px-3 text-[11px] text-white hover:border-purple-500/60 transition-all rounded-sm group"
+                >
+                  <span className="truncate">{settings.age === '<none>' ? 'Select Age...' : settings.age}</span>
+                  <Clock className="w-3 h-3 text-purple-400" />
                 </button>
               </div>
             </div>
@@ -364,6 +449,26 @@ export const GenerationPanel: React.FC = () => {
               onSelect={(bodyHair) => setSettings({ ...settings, bodyHair: bodyHair || '<none>' })}
             />
 
+            <AgeSelectorDialog
+              isOpen={isAgeOpen}
+              onClose={() => setIsAgeOpen(false)}
+              initialAge={settings.age}
+              onSelect={(age) => setSettings({ ...settings, age: age || '<none>' })}
+            />
+
+            <ItemsSelectorDialog
+              isOpen={isItemsOpen}
+              onClose={() => setIsItemsOpen(false)}
+              initialItems={settings.items}
+              onSelect={(items) => setSettings({ ...settings, items: items || '<none>' })}
+            />
+
+            <ScenarioDialog 
+              isOpen={isScenarioOpen}
+              onClose={() => setIsScenarioOpen(false)}
+              onProcess={handleScenarioProcess}
+            />
+
             <PoseSelectorDialog 
               isOpen={isPoseOpen}
               onClose={() => setIsPoseOpen(false)}
@@ -400,15 +505,39 @@ export const GenerationPanel: React.FC = () => {
               onSelect={(eyes) => setSettings({ ...settings, eyes: eyes || '<none>' })}
             />
 
-
-            {/* Execute Button */}
-            <button 
-              onClick={handleGenerate}
-              disabled={isGenerating}
-              className="w-full bg-purple-600 text-white py-3 uppercase text-[12px] font-bold tracking-[0.2em] hover:bg-purple-500 transition-all disabled:opacity-30 active:scale-[0.98] shadow-[0_0_20px_rgba(168,85,247,0.2)] rounded-sm"
+            <Dialog 
+              isOpen={showImagePreview} 
+              onClose={() => setShowImagePreview(false)} 
+              title="Neural Output Reconstruction"
             >
-              {isGenerating ? 'Synthesizing...' : 'Generate Sequence'}
-            </button>
+              <div className="w-full h-full min-h-[60vh] flex flex-col items-center justify-center relative bg-black rounded-lg border border-white/5">
+                {imagePreviewSrc ? (
+                  <ImageViewer src={imagePreviewSrc} className="w-full h-full" />
+                ) : (
+                  <div className="text-zinc-500 italic">No image source data available.</div>
+                )}
+              </div>
+            </Dialog>
+
+
+            {/* Execution Controls */}
+            <div className="flex gap-2">
+                <button 
+                    onClick={handleGenerate}
+                    disabled={isGenerating}
+                    className="flex-1 bg-purple-600 text-white py-3 uppercase text-[12px] font-bold tracking-[0.2em] hover:bg-purple-500 transition-all disabled:opacity-30 active:scale-[0.98] shadow-[0_0_20px_rgba(168,85,247,0.2)] rounded-sm"
+                >
+                    {isGenerating ? 'Synthesizing...' : 'Generate Sequence'}
+                </button>
+                <button 
+                    onClick={() => setIsScenarioOpen(true)}
+                    disabled={isGenerating}
+                    className="flex items-center justify-center gap-3 bg-zinc-800 hover:bg-zinc-700 text-zinc-100 px-6 text-xs font-bold uppercase tracking-[0.2em] transition-all disabled:opacity-50 disabled:cursor-not-allowed rounded-sm border border-white/5"
+                    title="Narrative Sync"
+                >
+                    <ScrollText className="w-4 h-4" />
+                </button>
+            </div>
           </div>
         </aside>
 
@@ -426,6 +555,15 @@ export const GenerationPanel: React.FC = () => {
               <div className="flex items-center justify-between mb-3 border-b border-white/5 pb-2">
                 <div className="flex items-center gap-6">
                   <h2 className="text-[10px] uppercase tracking-[0.4em] text-zinc-100 font-bold">Positive Matrix Sequence</h2>
+                  <button 
+                      onClick={handleGenerateImage}
+                      disabled={!lastResult || isGenerating}
+                      className="flex items-center gap-2 px-3 py-1 bg-purple-600/20 border border-purple-500/40 text-[9px] uppercase tracking-widest text-purple-300 hover:bg-purple-600 hover:text-white transition-all disabled:opacity-30 rounded-sm"
+                      title="Generate Image from Matrix"
+                  >
+                      <ImageIconLucide className="w-3 h-3" />
+                      Image
+                  </button>
                   <div className="flex bg-white/5 p-0.5 rounded-sm">
                     {(['short', 'medium', 'long'] as const).map(tab => (
                         <button

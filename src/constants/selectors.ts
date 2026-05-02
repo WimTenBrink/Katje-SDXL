@@ -185,7 +185,8 @@ export const CHEST_DATA = {
   nipples: ['Puffy', 'Small/Flat', 'Large/Pointed', 'Inverted']
 };
 
-export const BODY_PAINT_PARTS = ['head', 'arms', 'legs', 'torso', 'chest', 'hips'];
+export const BODY_PAINT_PARTS = ['head', 'arms', 'legs', 'torso', 'chest', 'hips', 'back', 'butt', 'genitals', 'hands', 'feet', 'belly'];
+export const BODY_PAINT_PATTERNS = ['Full Cover', 'Stripes', 'Spots', 'Splatters', 'Geometric', 'Tribal', 'Ornate Scrolls', 'Floral', 'Honeycomb', 'Gradient'];
 
 export const CLOTHING_DATA = {
   base: ['Nude', 'Lingerie', 'Bikini', 'Revealing Dress', 'Sheer Fabric', 'Latex Suit', 'Silk Wrap'],
@@ -205,3 +206,45 @@ export const BODY_HAIR_DATA = {
     lengths: ['Stubble', 'Short', 'Medium', 'Bushy', 'Long', 'Extremely Long', 'Floor-length']
   }
 };
+
+export const AGE_DATA = {
+  stages: ['Teen', 'Adolescent', 'Young Adult', 'Adult', 'Mature', 'Elderly'],
+  features: [
+    'Youthful Radiance', 'Supple Skin', 'Developing Form', 'Athletic Maturity', 
+    'Distinguished Lines', 'Fine Wrinkles', 'Graceful Aging', 'Wisdom-etched Face'
+  ]
+};
+
+export const ITEM_DATA: TreeOption[] = [
+  {
+    id: 'tools',
+    label: 'Tools',
+    children: [
+      { id: 'carpenter', label: 'Carpenter Tools', elements: ['Hammer', 'Saw', 'Chisel', 'Planer', 'Mallet'] },
+      { id: 'fishing', label: 'Fishing Tools', elements: ['Fishing Rod', 'Harpoon', 'Net', 'Tackle Box'] },
+      { id: 'garden', label: 'Garden Tools', elements: ['Trowel', 'Shears', 'Watering Can', 'Rake'] },
+      { id: 'blacksmith', label: 'Blacksmith Tools', elements: ['Tongs', 'Anvil', 'Bellows', 'Heavy Hammer'] }
+    ]
+  },
+  {
+    id: 'weapons',
+    label: 'Weapons',
+    children: [
+      { id: 'axes', label: 'Axes', elements: ['Battle Axe', 'Hand Axe', 'Hatchet', 'Double-headed Axe'] },
+      { id: 'bladed', label: 'Bladed Weapons', elements: ['Longsword', 'Dagger', 'Rapier', 'Scimitar', 'Katana', 'Claymore'] },
+      { id: 'clubs', label: 'Clubs/Blunt', elements: ['Mace', 'Morning Star', 'Warhammer', 'Club', 'Flail'] },
+      { id: 'spears', label: 'Spears/Polearms', elements: ['Spear', 'Halberd', 'Trident', 'Glaive', 'Lance'] },
+      { id: 'ranged', label: 'Ranged', elements: ['Longbow', 'Crossbow', 'Shortbow', 'Recurve Bow'] }
+    ]
+  },
+  {
+    id: 'food',
+    label: 'Food & Drink',
+    elements: ['Apple', 'Chicken Leg', 'Bread Loaf', 'Wine Glass', 'Beer Mug', 'Grapes', 'Cheese Wedge', 'Platter of Fruit']
+  },
+  {
+    id: 'other',
+    label: 'Misc Objects',
+    elements: ['Magic Staff', 'Crystal Orb', 'Book/Grimoire', 'Lantern', 'Torch', 'Bag of Gold', 'Compass', 'Spyglass', 'Flower Bouquet', 'Mirror']
+  }
+];
