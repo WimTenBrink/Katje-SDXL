@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Katje SDXL Prompt Artist</title>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;500&display=swap');
+      
+      :root {
+        --bg-color: #0f0f0f;
+        --fg-color: #e5e5e5;
+        --accent-color: #ffffff;
+        --surface-color: #141414;
+        --border-color: rgba(255, 255, 255, 0.1);
+        --success-color: #10b981;
+        --error-color: #ef4444;
+        --font-sans: "Inter", system-ui, sans-serif;
+        --font-serif: "Playfair Display", serif;
+        --font-mono: "JetBrains Mono", monospace;
+      }
+
+      body {
+        background-color: var(--bg-color);
+        color: var(--fg-color);
+        font-family: var(--font-sans);
+        margin: 0;
+        overflow: hidden;
+      }
+
+      /* Markdown Custom Styles - Architectural/Minimalist */
+      .markdown-body { font-size: 1rem; line-height: 1.7; font-family: var(--font-sans); }
+      .markdown-body h1 { font-family: var(--font-serif); font-size: 3rem; font-weight: 700; margin-bottom: 2rem; border-bottom: 1px solid var(--border-color); padding-bottom: 1rem; color: #fff; text-transform: uppercase; letter-spacing: -2px; }
+      .markdown-body h2 { font-family: var(--font-serif); font-size: 2rem; font-weight: 400; margin-top: 2.5rem; color: #fff; border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem; }
+      .markdown-body h3 { font-size: 1.2rem; font-weight: 600; margin-top: 2rem; text-transform: uppercase; letter-spacing: 0.1em; color: #a1a1aa; }
+      .markdown-body p { margin-bottom: 1.2rem; color: #d4d4d8; }
+      .markdown-body ul, .markdown-body ol { padding-left: 1.5rem; margin-bottom: 1.5rem; color: #d4d4d8; }
+      .markdown-body li { margin-bottom: 0.7rem; }
+      .markdown-body table { width: 100%; border-collapse: collapse; margin-bottom: 2rem; background: #0a0a0a; border: 1px solid var(--border-color); }
+      .markdown-body th, .markdown-body td { border: 1px solid var(--border-color); padding: 1rem; text-align: left; }
+      .markdown-body th { background: #141414; color: #fff; text-transform: uppercase; font-size: 0.75rem; letter-spacing: 0.1em; }
+      .markdown-body code { font-family: var(--font-mono); background: #27272a; padding: 0.2rem 0.4rem; border-radius: 2px; font-size: 0.85rem; color: #f4f4f5; }
+      .markdown-body pre { background: #0a0a0a; padding: 1.5rem; border-radius: 4px; overflow-x: auto; border: 1px solid var(--border-color); margin-bottom: 2rem; }
+      .markdown-body blockquote { border-left: 2px solid #fff; padding-left: 2rem; color: #71717a; font-style: italic; margin-bottom: 2rem; font-family: var(--font-serif); font-size: 1.2rem; }
+
+      /* Scrollbar - Minimal High-Contrast */
+      ::-webkit-scrollbar { width: 4px; height: 4px; }
+      ::-webkit-scrollbar-track { background: transparent; }
+      ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.2); }
+      ::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.5); }
+
+      .no-scrollbar::-webkit-scrollbar { display: none; }
+      .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+      /* Form Control Reset & Contrast */
+      select, option {
+        background-color: #1a1625 !important;
+        color: #e6e1f0 !important;
+      }
+      select:focus {
+        outline: 1px solid #a78bfa;
+      }
+      
+      /* Lavender Scrollbars */
+      ::-webkit-scrollbar {
+        width: 4px;
+        height: 4px;
+      }
+      ::-webkit-scrollbar-track {
+        background: #0a0a0a;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #3d3151;
+        border-radius: 10px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: #a78bfa;
+      }
+
+      /* Focus/Selection */
+      ::selection {
+        background: rgba(167, 139, 250, 0.3);
+        color: white;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+
